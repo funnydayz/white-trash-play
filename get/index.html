@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White Trash · Jouer</title>
+<meta name="description" content="White Trash, le jeu de FunnyDayz pour l'album de Kalibre. Version test : joue dans le navigateur ou télécharge pour Mac / Windows.">
+<meta property="og:title" content="White Trash (version test)">
+<meta property="og:description" content="Le jeu de FunnyDayz pour l'album de Kalibre. Joue dans le navigateur ou sur Mac / Windows.">
+<meta property="og:image" content="https://funnydayz.github.io/white-trash-play/index.png">
+<link rel="icon" href="../index.icon.png">
+<style>
+  :root { color-scheme: dark; --bg:#0b0b0b; --fg:#f2f2f2; --dim:#9a9a9a; --card:#171717; --line:#2a2a2a; --hot:#F5A623; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 40px 20px 56px; }
+  img.logo { width: 112px; height: 112px; border-radius: 22px; display:block; }
+  h1 { font-size: 2.2rem; line-height:1.1; margin: 20px 0 4px; letter-spacing: -0.02em; }
+  .sub { color: var(--dim); margin: 0 0 28px; }
+  a.btn { display:block; text-decoration:none; color:var(--fg); background:var(--card); border:1px solid var(--line);
+          border-radius: 14px; padding: 16px 18px; margin: 12px 0; }
+  a.btn b { display:block; font-size:1.1rem; }
+  a.btn span { color: var(--dim); font-size: .92rem; }
+  a.btn.main { background: var(--hot); border-color: var(--hot); color:#111; }
+  a.btn.main span { color:#3b2a06; }
+  .help { color: var(--dim); font-size: .9rem; margin: -4px 4px 16px; }
+  [hidden] { display:none !important; }
+  h2 { font-size: 1rem; margin: 32px 0 6px; }
+  p.small { color: var(--dim); font-size: .9rem; margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../index.512x512.png" alt="">
+  <h1>White Trash</h1>
+  <p class="sub">Le jeu de FunnyDayz pour l'album de Kalibre. Version test.</p>
+
+  <div id="list">
+    <a class="btn" id="web" href="../"><b>Jouer dans le navigateur</b><span>Ordi, téléphone ou tablette. Rien à installer, toujours la dernière version.</span></a>
+
+    <a class="btn" id="mac" href="https://github.com/funnydayz/white-trash-play/releases/download/test-2026-11-19/White.Trash.-.Mac.zip"><b>Télécharger pour Mac</b><span>La version complète (musique en couches). Environ 165 Mo.</span></a>
+    <p class="help" id="mac-help">Dézippe, glisse White Trash dans Applications et ouvre-le. Si macOS dit qu'il ne peut pas vérifier l'app : Réglages Système &gt; Confidentialité et sécurité &gt; « Ouvrir quand même » (une seule fois). L'app n'est pas encore signée par Apple.</p>
+
+    <a class="btn" id="win" href="https://github.com/funnydayz/white-trash-play/releases/download/test-2026-11-19/White.Trash.-.Windows.zip"><b>Télécharger pour Windows</b><span>La version complète (musique en couches). Environ 145 Mo.</span></a>
+    <p class="help" id="win-help">Dézippe le dossier et lance WhiteTrash.exe. Si Windows dit « Windows a protégé votre ordinateur » : Informations complémentaires &gt; Exécuter quand même.</p>
+  </div>
+
+  <h2>Mises à jour</h2>
+  <p class="small">Sur Mac et Windows, le jeu se met à jour tout seul quand il démarre : tu télécharges une seule fois. Ta partie est gardée d'une version à l'autre.</p>
+  <p class="small">Un bug, une idée ? Dans le jeu : menu pause &gt; FEEDBACK.</p>
+  <p class="small">Satire. Tous les personnages sont fictifs. Argent du jeu seulement.</p>
+</main>
+<script>
+  // Puts the right button first and orange for this device. Nothing is stored or sent.
+  (function () {
+    var ua = navigator.userAgent || "";
+    var phone = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+    var id = phone ? "web" : /Windows/i.test(ua) ? "win" : /Macintosh|Mac OS X/i.test(ua) ? "mac" : "web";
+    var list = document.getElementById("list");
+    var el = document.getElementById(id);
+    el.classList.add("main");
+    var help = document.getElementById(id + "-help");
+    list.insertBefore(el, list.firstChild);
+    if (help) list.insertBefore(help, el.nextSibling);
+    if (phone) {   // a phone can't run the downloads: hide them
+      ["mac", "win", "mac-help", "win-help"].forEach(function (x) { document.getElementById(x).hidden = true; });
+    }
+  })();
+</script>
+</body>
+</html>
