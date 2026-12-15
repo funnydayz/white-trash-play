@@ -138,7 +138,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":101337712,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -226,16 +226,37 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+		// White Trash: the pack is cut in pieces under 100 MB (GitHub's limit). They are joined here, then the game starts.
+		const PACK_PARTS = ["index.pck.0", "index.pck.1", "index.pck.2"];
+		const PACK_SIZE = 195992816;
+		async function loadPack() {
+			const pack = new Uint8Array(PACK_SIZE);
+			let offset = 0;
+			for (const part of PACK_PARTS) {
+				const response = await fetch(part);
+				if (!response.ok) {
+					throw new Error('Could not load ' + part + ' (' + response.status + ')');
 				}
-			},
+				const reader = response.body.getReader();
+				for (;;) {
+					const { done, value } = await reader.read();
+					if (done) {
+						break;
+					}
+					pack.set(value, offset);
+					offset += value.length;
+					statusProgress.value = offset;
+					statusProgress.max = PACK_SIZE;
+				}
+			}
+			if (offset !== PACK_SIZE) {
+				throw new Error('The game file is incomplete. Reload the page.');
+			}
+			return pack;
+		}
+		Promise.all([engine.init(GODOT_CONFIG['executable']), loadPack()]).then(([, pack]) => {
+			engine.preloadFile(pack.buffer, 'index.pck');
+			return engine.start({ 'args': ['--main-pack', 'index.pck'] });
 		}).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);

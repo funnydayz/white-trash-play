@@ -15,3 +15,10 @@ The Mac / Windows buttons point at the assets of the `test-2026-11-19` release (
 test-2026-11-19 ... --clobber` when a new full build is made, so the link never breaks. Updates for the games already
 installed go out as `v<version>` releases (version.json + .pck, `tools/release.sh` in white-trash-game): the games
 read `releases/latest/download/version.json`.
+
+## The browser version is in pieces (14 Dec 2026)
+
+Since 0.4 the game's pack is about 196 MB, and GitHub refuses files over 100 MB. So the export's `index.pck` is cut into
+`index.pck.0`, `.1`, `.2` (`split -b 90000000 -a 1 -d index.pck index.pck.`) and `index.html` joins them before the game
+starts (search for PACK_PARTS; the service worker caches the pieces). To update: export Web, cut the pack, and redo those
+two small edits in `index.html` and `index.service.worker.js` (PACK_SIZE is the pack's size in bytes).
