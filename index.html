@@ -228,7 +228,7 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		// White Trash: the pack is cut in pieces under 100 MB (GitHub's limit). They are joined here, then the game starts.
 		const PACK_PARTS = ["index.pck.0", "index.pck.1", "index.pck.2"];
-		const PACK_SIZE = 201648812;
+		const PACK_SIZE = 201652796;
 		async function loadPack() {
 			const pack = new Uint8Array(PACK_SIZE);
 			let offset = 0;
